@@ -24,25 +24,26 @@ class MainActivity : ComponentActivity() {
         setContent {
             StudentRecordsTheme {
                 var screen by remember { mutableStateOf<Screen>(Screen.List) }
+                val students by viewModel.students.collectAsState()
+
                 when (val current = screen) {
                     Screen.List -> StudentListScreen(
-                        viewModel =
-                            viewModel,
+                        students = students,
                         onAddClick = { screen = Screen.Add },
-                        onStudentClick = { id -> screen = Screen.Edit(id) }
+                        onStudentClick = { student -> screen = Screen.Edit(student.id) },
+                        onEditClick = { student -> screen = Screen.Edit(student.id) },
+                        onDeleteClick = { student -> viewModel.deleteStudent(student) }
                     )
 
                     Screen.Add ->
                         AddStudentScreen(
-                            viewModel
-                            = viewModel,
+                            viewModel = viewModel,
                             onDone = { screen = Screen.List }
                         )
 
                     is Screen.Edit ->
                         EditStudentScreen(
-                            viewModel
-                            = viewModel,
+                            viewModel = viewModel,
                             studentId = current.id,
                             onDone = { screen = Screen.List }
                         )

@@ -14,17 +14,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,10 +48,12 @@ import com.example.studentrecords.data.Student
  * Stateless on purpose: the list comes in as a parameter, and the
  * Edit / Delete buttons call back to the caller, which owns those features.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudentListScreen(
     students: List<Student>,
     modifier: Modifier = Modifier,
+    onAddClick: () -> Unit = {},
     onStudentClick: (Student) -> Unit = {},
     onEditClick: (Student) -> Unit = {},
     onDeleteClick: (Student) -> Unit = {}
@@ -67,53 +74,68 @@ fun StudentListScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        // ---------- Search bar ----------
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Search by name, course, or ID") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { query = "" }) {
-                        Icon(Icons.Default.Clear, contentDescription = "Clear search")
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text("Student Records") }
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddClick) {
+                Icon(Icons.Default.Add, contentDescription = "Add Student")
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp)
+        ) {
+            // ---------- Search bar ----------
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Search by name, course, or ID") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                        }
                     }
-                }
-            },
-            singleLine = true
-        )
+                },
+                singleLine = true
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = if (filtered.size == 1) "1 student found" else "${filtered.size} students found",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+            Text(
+                text = if (filtered.size == 1) "1 student found" else "${filtered.size} students found",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        // ---------- List / empty state ----------
-        if (filtered.isEmpty()) {
-            EmptyState(isSearching = query.isNotBlank())
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(bottom = 16.dp)
-            ) {
-                items(items = filtered, key = { it.id }) { student ->
-                    StudentItem(
-                        student = student,
-                        onClick = { onStudentClick(student) },
-                        onEdit = { onEditClick(student) },
-                        onDelete = { onDeleteClick(student) }
-                    )
+            // ---------- List / empty state ----------
+            if (filtered.isEmpty()) {
+                EmptyState(isSearching = query.isNotBlank())
+            } else {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
+                    items(items = filtered, key = { it.id }) { student ->
+                        StudentItem(
+                            student = student,
+                            onClick = { onStudentClick(student) },
+                            onEdit = { onEditClick(student) },
+                            onDelete = { onDeleteClick(student) }
+                        )
+                    }
                 }
             }
         }
