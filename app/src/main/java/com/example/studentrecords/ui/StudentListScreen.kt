@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,14 +40,16 @@ import com.example.studentrecords.data.Student
 /**
  * READ feature: shows the list of students with a search bar.
  *
- * Stateless on purpose: the list comes in as a parameter, and
- * the caller wires everything together.
+ * Stateless on purpose: the list comes in as a parameter, and the
+ * Edit / Delete buttons call back to the caller, which owns those features.
  */
 @Composable
 fun StudentListScreen(
     students: List<Student>,
     modifier: Modifier = Modifier,
-    onStudentClick: (Student) -> Unit = {}
+    onStudentClick: (Student) -> Unit = {},
+    onEditClick: (Student) -> Unit = {},
+    onDeleteClick: (Student) -> Unit = {}
 ) {
     var query by rememberSaveable { mutableStateOf("") }
 
@@ -105,7 +110,9 @@ fun StudentListScreen(
                 items(items = filtered, key = { it.id }) { student ->
                     StudentItem(
                         student = student,
-                        onClick = { onStudentClick(student) }
+                        onClick = { onStudentClick(student) },
+                        onEdit = { onEditClick(student) },
+                        onDelete = { onDeleteClick(student) }
                     )
                 }
             }
@@ -116,7 +123,9 @@ fun StudentListScreen(
 @Composable
 private fun StudentItem(
     student: Student,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -147,6 +156,19 @@ private fun StudentItem(
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Default.Edit, contentDescription = "Edit student")
+            }
+            IconButton(onClick = onDelete) {
+                Icon(
+                    Icons.Default.Delete,
+                    contentDescription = "Delete student",
+                    tint = MaterialTheme.colorScheme.error
                 )
             }
         }
