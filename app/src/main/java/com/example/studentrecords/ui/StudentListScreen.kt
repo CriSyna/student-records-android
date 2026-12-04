@@ -5,16 +5,29 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -22,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.example.studentrecords.data.Student
 
 /**
- * READ feature: shows the list of students.
+ * READ feature: shows the list of students with a search bar.
  *
  * Stateless on purpose: the list comes in as a parameter, and
  * the caller wires everything together.
@@ -33,19 +46,63 @@ fun StudentListScreen(
     modifier: Modifier = Modifier,
     onStudentClick: (Student) -> Unit = {}
 ) {
+    var query by rememberSaveable { mutableStateOf("") }
+
+    // Filter by name, course, or ID (case-insensitive)
+    val filtered = remember(students, query) {
+        val q = query.trim()
+        if (q.isEmpty()) {
+            students
+        } else {
+            students.filter {
+                it.name.contains(q, ignoreCase = true) ||
+                        it.course.contains(q, ignoreCase = true) ||
+                        it.id.toString().contains(q)
+            }
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        if (students.isEmpty()) {
-            EmptyState()
+        // ---------- Search bar ----------
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Search by name, course, or ID") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                    }
+                }
+            },
+            singleLine = true
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = if (filtered.size == 1) "1 student found" else "${filtered.size} students found",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // ---------- List / empty state ----------
+        if (filtered.isEmpty()) {
+            EmptyState(isSearching = query.isNotBlank())
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                items(items = students, key = { it.id }) { student ->
+                items(items = filtered, key = { it.id }) { student ->
                     StudentItem(
                         student = student,
                         onClick = { onStudentClick(student) }
@@ -97,21 +154,23 @@ private fun StudentItem(
 }
 
 @Composable
-private fun EmptyState() {
+private fun EmptyState(isSearching: Boolean) {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "No students yet.",
+            text = if (isSearching) "No students match your search." else "No students yet.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text(
-            text = "Tap Add to create the first one.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (!isSearching) {
+            Text(
+                text = "Tap Add to create the first one.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
