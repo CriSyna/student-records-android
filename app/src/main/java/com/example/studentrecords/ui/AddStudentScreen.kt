@@ -1,13 +1,65 @@
 package com.example.studentrecords.ui
 
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddStudentScreen(
     viewModel: StudentViewModel,
     onDone: () -> Unit
 ) {
-    Text("TODO: Member 2 - add student")
+    var name by remember { mutableStateOf("") }
+    var course by remember { mutableStateOf("") }
+    var yearText by remember { mutableStateOf("") }
+
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Add Student") }) }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Student Name") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = course,
+                onValueChange = { course = it },
+                label = { Text("Course (e.g., BSIT, BSCS)") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = yearText,
+                onValueChange = { yearText = it },
+                label = { Text("Year Level (1–5)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedButton(
+                onClick = onDone,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Cancel")
+            }
+        }
+    }
 }
